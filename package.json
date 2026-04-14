@@ -1,0 +1,16 @@
+{
+  "name": "home-rebuild-estimator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cloudflare Pages app for estimating whole-home rebuild cost with manual inputs, AI photo validation, and customer-ready reporting.",
+  "scripts": {
+    "dev": "wrangler pages dev public",
+    "deploy": "wrangler pages deploy public --project-name home-rebuild-estimator"
+  },
+  "dependencies": {
+    "json5": "^2.2.3"
+  },
+  "devDependencies": {
+    "wrangler": "^4.11.1"
+  }
+}

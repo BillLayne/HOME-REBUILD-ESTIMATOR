@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Rebuild Cost Estimator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #14303a;
+      --ink-soft: #4c646c;
+      --paper: #f7f1e7;
+      --sand: #ead7b8;
+      --stone: #d7c5ad;
+      --accent: #c46a2e;
+      --accent-deep: #994711;
+      --accent-soft: rgba(196, 106, 46, 0.12);
+      --white: #fffdfa;
+      --line: rgba(20, 48, 58, 0.12);
+      --shadow: 0 18px 60px rgba(20, 48, 58, 0.12);
+      --radius-lg: 28px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Manrope", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(196, 106, 46, 0.15), transparent 32%),
+        linear-gradient(180deg, #fbf7f0 0%, #f4ecdf 46%, #efe4d3 100%);
+      min-height: 100vh;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 28px 0 72px;
+    }
+
+    .hero {
+      display: grid;
+      gap: 22px;
+      grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.9fr);
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+
+    .hero-panel,
+    .hero-aside,
+    .section,
+    .result-panel {
+      background: rgba(255, 253, 250, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .hero-panel {
+      padding: 34px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-panel::after {
+      content: "";
+      position: absolute;
+      inset: auto -12% -32% auto;
+      width: 240px;
+      height: 240px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(196, 106, 46, 0.24), rgba(196, 106, 46, 0));
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-family: "DM Serif Display", serif;
+      font-size: clamp(2.35rem, 6vw, 4.6rem);
+      line-height: 0.96;
+      margin: 16px 0 16px;
+      max-width: 12ch;
+    }
+
+    .hero-copy {
+      max-width: 58ch;
+      font-size: 1.02rem;
+      line-height: 1.7;
+      color: var(--ink-soft);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .hero-stat {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: rgba(20, 48, 58, 0.05);
+      border: 1px solid rgba(20, 48, 58, 0.06);
+    }
+
+    .hero-stat strong {
+      display: block;
+      font-size: 1.45rem;
+      margin-bottom: 6px;
+    }
+
+    .hero-aside {
+      padding: 28px;
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .hero-aside h2,
+    .section h2,
+    .result-panel h2 {
+      font-size: 1.05rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    .aside-list,
+    .bullet-list {
+      display: grid;
+      gap: 12px;
+      color: var(--ink-soft);
+      line-height: 1.55;
+    }
+
+    .app-grid {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: minmax(0, 1.4fr) minmax(320px, 0.86fr);
+      align-items: start;
+    }
+
+    .stack {
+      display: grid;
+      gap: 24px;
+    }
+
+    .section {
+      padding: 28px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .section-copy {
+      color: var(--ink-soft);
+      max-width: 66ch;
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.93rem;
+      font-weight: 700;
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: var(--ink-soft);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 54px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--ink);
+      font-size: 16px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: rgba(196, 106, 46, 0.6);
+      box-shadow: 0 0 0 4px rgba(196, 106, 46, 0.12);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 16px;
+      min-height: 54px;
+      padding: 14px 18px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.58;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, #da8a4f 100%);
+      color: var(--white);
+      box-shadow: 0 12px 26px rgba(196, 106, 46, 0.24);
+    }
+
+    .btn-secondary {
+      background: rgba(20, 48, 58, 0.08);
+      color: var(--ink);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .result-panel {
+      padding: 24px;
+      position: sticky;
+      top: 16px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .coverage-box {
+      padding: 20px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(20, 48, 58, 0.98) 0%, rgba(31, 69, 79, 0.96) 100%);
+      color: var(--white);
+    }
+
+    .coverage-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.76;
+    }
+
+    .coverage-amount {
+      font-size: clamp(2.3rem, 7vw, 3.7rem);
+      line-height: 0.95;
+      font-weight: 800;
+      margin: 10px 0 6px;
+    }
+
+    .coverage-range {
+      font-size: 0.96rem;
+      opacity: 0.8;
+    }
+
+    .coverage-summary {
+      margin-top: 12px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(20, 48, 58, 0.07);
+      color: var(--ink);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .chip.high {
+      background: rgba(24, 121, 86, 0.13);
+      color: #176649;
+    }
+
+    .chip.medium {
+      background: rgba(196, 106, 46, 0.15);
+      color: #8e4b1f;
+    }
+
+    .chip.low {
+      background: rgba(173, 53, 53, 0.12);
+      color: #8a2e2e;
+    }
+
+    .metric-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .metric {
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(20, 48, 58, 0.045);
+      border: 1px solid rgba(20, 48, 58, 0.06);
+    }
+
+    .metric span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .metric strong {
+      font-size: 1.15rem;
+    }
+
+    .breakdown-list,
+    .warning-list,
+    .summary-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .breakdown-row,
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: baseline;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(20, 48, 58, 0.08);
+    }
+
+    .breakdown-row:last-child,
+    .summary-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .breakdown-row span:first-child,
+    .summary-row span:first-child {
+      color: var(--ink-soft);
+    }
+
+    .warning {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(196, 106, 46, 0.11);
+      color: #8e4b1f;
+      line-height: 1.5;
+    }
+
+    .coverage-scope {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .scope-card {
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(20, 48, 58, 0.05);
+      border: 1px solid rgba(20, 48, 58, 0.06);
+    }
+
+    .scope-card h3 {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+    }
+
+    .photo-grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .photo-card {
+      border: 1px solid rgba(20, 48, 58, 0.08);
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 22px;
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .photo-card h3 {
+      margin: 10px 0 6px;
+      font-size: 1.18rem;
+    }
+
+    .photo-preview-grid {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .photo-preview {
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      background: rgba(20, 48, 58, 0.07);
+      overflow: hidden;
+    }
+
+    .photo-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .empty-preview {
+      display: grid;
+      place-items: center;
+      height: 100%;
+      color: var(--ink-soft);
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 12px;
+    }
+
+    .room-summary {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(20, 48, 58, 0.045);
+      color: var(--ink-soft);
+      line-height: 1.55;
+    }
+
+    .footer-note {
+      color: var(--ink-soft);
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 1024px) {
+      .hero,
+      .app-grid,
+      .photo-grid,
+      .coverage-scope {
+        grid-template-columns: 1fr;
+      }
+
+      .result-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        width: min(100% - 18px, 1180px);
+        padding-top: 18px;
+      }
+
+      .hero-panel,
+      .hero-aside,
+      .section,
+      .result-panel {
+        padding: 20px;
+        border-radius: 22px;
+      }
+
+      .hero-stats,
+      .form-grid,
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        display: grid;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .photo-preview-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+
+      .shell {
+        width: 100%;
+        padding: 0;
+      }
+
+      .hero,
+      .app-grid {
+        display: block;
+      }
+
+      .result-panel,
+      .section,
+      .hero-panel,
+      .hero-aside {
+        box-shadow: none;
+        border: 1px solid #d4d0c9;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-panel">
+        <div class="eyebrow">Mobile-first rebuild estimate</div>
+        <h1>Home Rebuild Cost Estimator</h1>
+        <p class="hero-copy">
+          Build a stronger Coverage A starting point with local rebuild assumptions, finish selections,
+          AI photo validation, and a customer-ready report that works well on iPhone and Android.
+        </p>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <strong id="heroEstimate">$0</strong>
+            <span>recommended rebuild estimate</span>
+          </div>
+          <div class="hero-stat">
+            <strong id="heroConfidence">Low</strong>
+            <span>confidence level</span>
+          </div>
+          <div class="hero-stat">
+            <strong id="heroPhotos">0</strong>
+            <span>photo areas analyzed</span>
+          </div>
+        </div>
+      </div>
+      <aside class="hero-aside">
+        <h2>What This Tool Does</h2>
+        <div class="aside-list">
+          <div>Starts with the dwelling itself: square footage, structure, roof, siding, foundation, baths, kitchens, trim, flooring, and site complexity.</div>
+          <div>Adds confidence and review prompts so the estimate feels usable for both the consumer and the agent.</div>
+          <div>Lets users upload or capture room and exterior photos, including HEIC and HEIF from iPhone, to validate finish level and include itemized observations in the report.</div>
+        </div>
+      </aside>
+    </section>
+
+    <div class="app-grid">
+      <div class="stack">
+        <section class="section">
+          <div class="section-header">
+            <div>
+              <h2>Customer And Property</h2>
+              <div class="section-copy">Add the customer details that should appear on the printable report, then set the basics that drive localized rebuild cost.</div>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="customerName">Customer name</label>
+              <input id="customerName" type="text" placeholder="Jane Smith">
+            </div>
+            <div class="field">
+              <label for="customerEmail">Customer email</label>
+              <input id="customerEmail" type="email" placeholder="jane@example.com">
+            </div>
+            <div class="field full">
+              <label for="propertyAddress">Property address</label>
+              <input id="propertyAddress" type="text" placeholder="123 Main Street, Raleigh, NC">
+            </div>
+            <div class="field">
+              <label for="squareFeet">Living area square footage</label>
+              <input id="squareFeet" type="number" inputmode="numeric" placeholder="2400">
+            </div>
+            <div class="field">
+              <label for="yearBuilt">Year built</label>
+              <input id="yearBuilt" type="number" inputmode="numeric" placeholder="2008">
+            </div>
+            <div class="field">
+              <label for="stories">Stories</label>
+              <select id="stories">
+                <option value="1">1 story</option>
+                <option value="2" selected>2 stories</option>
+                <option value="3">3 or more</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="localMarket">Local market pressure</label>
+              <select id="localMarket">
+                <option value="stable">Stable market</option>
+                <option value="standard" selected>Standard market</option>
+                <option value="metro">Metro / tight labor</option>
+                <option value="high">High-cost market</option>
+                <option value="surge">Post-storm or surge pricing</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <div>
+              <h2>Structure And Site</h2>
+              <div class="section-copy">These selections drive the shell, roof, exterior, attached areas, and job-site complexity that generic online estimators often miss.</div>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="foundation">Foundation type</label>
+              <select id="foundation">
+                <option value="slab">Slab</option>
+                <option value="crawl">Crawl space</option>
+                <option value="basement" selected>Basement</option>
+                <option value="walkout">Walkout basement</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="basementFinish">Basement finish</label>
+              <select id="basementFinish">
+                <option value="none">No basement</option>
+                <option value="unfinished">Unfinished</option>
+                <option value="partial" selected>Partially finished</option>
+                <option value="full">Fully finished</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="roofMaterial">Roof material</label>
+              <select id="roofMaterial">
+                <option value="asphalt" selected>Architectural shingle</option>
+                <option value="metal">Metal</option>
+                <option value="tile">Tile</option>
+                <option value="slate">Slate or specialty roof</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="roofComplexity">Roof complexity</label>
+              <select id="roofComplexity">
+                <option value="simple">Simple gable</option>
+                <option value="moderate" selected>Moderate valleys and dormers</option>
+                <option value="complex">Complex roof line</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="exteriorFinish">Exterior finish</label>
+              <select id="exteriorFinish">
+                <option value="vinyl">Vinyl or engineered lap</option>
+                <option value="fiber" selected>Fiber cement</option>
+                <option value="brick">Brick veneer</option>
+                <option value="masonry">Stone, stucco, or full masonry</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="garageSize">Attached garage</label>
+              <select id="garageSize">
+                <option value="none">No attached garage</option>
+                <option value="1">1 car</option>
+                <option value="2" selected>2 car</option>
+                <option value="3">3+ car</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="porchDeck">Porches / decks</label>
+              <select id="porchDeck">
+                <option value="minimal">Minimal</option>
+                <option value="standard" selected>Standard front and rear</option>
+                <option value="expanded">Expanded outdoor living</option>
+                <option value="custom">Custom covered outdoor areas</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="siteAccess">Site access</label>
+              <select id="siteAccess">
+                <option value="easy" selected>Easy suburban access</option>
+                <option value="moderate">Moderate slope or access</option>
+                <option value="difficult">Difficult site or limited staging</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <div>
+              <h2>Finish Profile</h2>
+              <div class="section-copy">Use these to capture what public records rarely tell you: kitchen depth, bath quality, windows, flooring, trim, and the custom work that pushes true rebuild cost higher.</div>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="finishQuality">Overall finish level</label>
+              <select id="finishQuality">
+                <option value="economy">Economy / builder basic</option>
+                <option value="standard">Standard</option>
+                <option value="updated" selected>Updated</option>
+                <option value="premium">Premium</option>
+                <option value="luxury">Luxury or custom</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="kitchenPackage">Kitchen package</label>
+              <select id="kitchenPackage">
+                <option value="basic">Basic</option>
+                <option value="standard" selected>Standard</option>
+                <option value="premium">Premium</option>
+                <option value="luxury">Luxury custom</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bathPackage">Bathroom package</label>
+              <select id="bathPackage">
+                <option value="basic">Basic</option>
+                <option value="standard" selected>Standard</option>
+                <option value="premium">Premium</option>
+                <option value="luxury">Luxury custom</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="kitchenCount">Kitchen count</label>
+              <input id="kitchenCount" type="number" inputmode="numeric" value="1" min="1">
+            </div>
+            <div class="field">
+              <label for="fullBaths">Full baths</label>
+              <input id="fullBaths" type="number" inputmode="numeric" value="2" min="0">
+            </div>
+            <div class="field">
+              <label for="halfBaths">Half baths</label>
+              <input id="halfBaths" type="number" inputmode="numeric" value="1" min="0">
+            </div>
+            <div class="field">
+              <label for="flooringPackage">Flooring package</label>
+              <select id="flooringPackage">
+                <option value="basic">Carpet / LVP heavy mix</option>
+                <option value="mixed" selected>Mixed hardwood and tile</option>
+                <option value="hardwood">Heavy hardwood</option>
+                <option value="stone">Stone, tile, and specialty finish</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="windowPackage">Windows and exterior doors</label>
+              <select id="windowPackage">
+                <option value="basic">Standard builder grade</option>
+                <option value="updated" selected>Updated insulated package</option>
+                <option value="premium">Premium package</option>
+                <option value="custom">Custom shapes / high-end package</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="millworkPackage">Trim and millwork</label>
+              <select id="millworkPackage">
+                <option value="basic">Basic trim</option>
+                <option value="enhanced" selected>Enhanced trim package</option>
+                <option value="custom">Custom millwork / built-ins</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fireplaces">Fireplaces</label>
+              <input id="fireplaces" type="number" inputmode="numeric" value="1" min="0">
+            </div>
+            <div class="field">
+              <label for="specialFeatures">Special custom features</label>
+              <select id="specialFeatures">
+                <option value="none">None</option>
+                <option value="moderate" selected>Some custom features</option>
+                <option value="multiple">Several custom features</option>
+                <option value="extreme">Highly custom home</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="updatesKnown">How well are updates known?</label>
+              <select id="updatesKnown">
+                <option value="exact">Recent verified details</option>
+                <option value="estimated" selected>Mostly known</option>
+                <option value="rough">A few educated guesses</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="agentReview">Agent review mode</label>
+              <select id="agentReview">
+                <option value="smart" selected>Smart review prompt</option>
+                <option value="always">Always recommend review</option>
+                <option value="light">Only flag lower-confidence cases</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="agentNotes">Agent notes or special features</label>
+              <textarea id="agentNotes" placeholder="Example: recent addition, custom cedar beams, detached workshop excluded from this estimate, or special local cost considerations."></textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <div>
+              <h2>AI Photo Validation</h2>
+              <div class="section-copy">Upload or capture exterior and key interior views to validate finish quality, add itemized observations to the report, and improve confidence. iPhone HEIC and HEIF images are accepted and converted automatically.</div>
+            </div>
+          </div>
+          <div id="photoAreaGrid" class="photo-grid"></div>
+          <div class="actions">
+            <button id="analyzePhotosBtn" class="btn btn-primary" type="button">Analyze uploaded areas</button>
+            <button id="estimateBtn" class="btn btn-secondary" type="button">Refresh rebuild estimate</button>
+          </div>
+        </section>
+      </div>
+
+      <aside class="result-panel">
+        <h2>Coverage Summary</h2>
+        <div class="coverage-box">
+          <div class="coverage-label">Recommended Coverage A starting point</div>
+          <div id="coverageAmount" class="coverage-amount">$0</div>
+          <div id="coverageRange" class="coverage-range">$0 - $0 rebuild range</div>
+          <div id="coverageSummary" class="coverage-summary">Add the property details to generate a recommendation.</div>
+        </div>
+        <div id="chipRow" class="chip-row"></div>
+        <div class="metric-grid">
+          <div class="metric">
+            <span>Manual estimate</span>
+            <strong id="manualEstimate">$0</strong>
+          </div>
+          <div class="metric">
+            <span>Photo validation uplift</span>
+            <strong id="photoAdjustedEstimate">$0</strong>
+          </div>
+          <div class="metric">
+            <span>AI itemized observations</span>
+            <strong id="aiObservedTotal">$0</strong>
+          </div>
+          <div class="metric">
+            <span>Photo areas analyzed</span>
+            <strong id="analyzedAreaCount">0</strong>
+          </div>
+        </div>
+        <div>
+          <h2>Breakdown</h2>
+          <div id="breakdownList" class="breakdown-list"></div>
+        </div>
+        <div>
+          <h2>Confidence And Review</h2>
+          <div id="warningList" class="warning-list"></div>
+        </div>
+        <div>
+          <h2>Coverage Scope</h2>
+          <div class="coverage-scope">
+            <div class="scope-card">
+              <h3>Usually included in the rebuild estimate</h3>
+              <div class="bullet-list">
+                <div>Dwelling shell, attached garage, roof, siding, windows, drywall, trim, cabinetry, bath finishes, flooring, built-ins, and attached porches or decks reflected in the assumptions.</div>
+              </div>
+            </div>
+            <div class="scope-card">
+              <h3>Usually needs separate review</h3>
+              <div class="bullet-list">
+                <div>Land value, detached structures, contents, luxury site work, unusual excavation, ordinance upgrades, specialty outbuildings, and features not visible or disclosed.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h2>Customer Report</h2>
+          <div id="reportSummary" class="summary-list"></div>
+          <div class="actions">
+            <button id="printBtn" class="btn btn-primary" type="button">Print styled estimate</button>
+            <button id="pdfBtn" class="btn btn-ghost" type="button">Download PDF report</button>
+          </div>
+        </div>
+        <div class="footer-note">
+          This tool provides a rebuild-cost starting point and should be paired with agent review, current local construction conditions, and any carrier-specific replacement cost process.
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
